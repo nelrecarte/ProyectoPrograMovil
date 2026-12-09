@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
 import { RootStackParamList } from "../navigation/StackNavigator";
+import { useAuth } from "../contexts/AuthContext";
 
 type props = NativeStackScreenProps<RootStackParamList, 'LoginScreen'>;
 
@@ -11,10 +12,15 @@ export default function Login({ navigation }: props) {
     //hooks de react: useState
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const { login } = useAuth();
 
-    //sin validaciones por ahora: se agregaran despues
-    const handleOnPressLogIn = () => {
-        navigation.navigate("HomeScreen", { email });
+    const handleOnPressLogIn = async () => {
+        try {
+            await login(email, password);
+            navigation.navigate("HomeScreen", { email });
+        } catch (error) {
+            console.log(error);
+        }
     }
 
     const handleOnPressSignUp = () => {

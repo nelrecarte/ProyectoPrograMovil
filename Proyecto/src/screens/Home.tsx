@@ -6,6 +6,7 @@ import TarjetaIndicador from "../components/TarjetaIndicador";
 import CustomButton from "../components/CustomButton";
 import { indicadores, proximasActividades } from "../data/finca";
 import { TipoActividad } from "../utils/types/Finca";
+import { useAuth } from "../contexts/AuthContext";
 
 type props = NativeStackScreenProps<RootStackParamList, 'HomeScreen'>;
 
@@ -16,6 +17,7 @@ const getIconoActividad = (tipo: TipoActividad): keyof typeof MaterialIcons.glyp
 
 export default function Home({ route, navigation }: props) {
     const { email } = route.params;
+    const { logout } = useAuth();
 
     const handleOnPressRegistrarAnimal = () => {
         console.log("Registrar animal");
@@ -25,7 +27,8 @@ export default function Home({ route, navigation }: props) {
         console.log("Agregar actividad");
     }
 
-    const handleOnPressCerrarSesion = () => {
+    const handleOnPressCerrarSesion = async () => {
+        await logout();
         navigation.popToTop();
     }
 

@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/StackNavigator';
+import { useAuth } from '../contexts/AuthContext';
 
-export default function RegisterScreen() {
+type props = NativeStackScreenProps<RootStackParamList, 'RegisterScreen'>;
+
+export default function RegisterScreen({ navigation }: props) {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
+  const { register } = useAuth();
 
-  const registrar = () => {
-    console.log('Nombre:', nombre);
-    console.log('Correo:', correo);
-    console.log('Contraseña:', contrasena);
+  const registrar = async () => {
+    try {
+      await register(correo, contrasena);
+      navigation.navigate('LoginScreen');
+    } catch (error) {
+      console.log('Error al registrarse:', error);
+    }
   };
 
   return (
