@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {CustomButtonProps, CustomButtonVariant} from "../utils/types/ButtonProps";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { CustomButtonProps, CustomButtonVariant } from "../utils/types/ButtonProps";
+import { ThemeColors, useTheme } from "../contexts/ThemeContext";
 
-export default function CustomButton({title, onPressButton, variant = "primary", disabled=false}: CustomButtonProps){
-    const styles = getStyles(variant);
+export default function CustomButton({ title, onPressButton, variant = "primary", disabled = false }: CustomButtonProps) {
+    const { colors } = useTheme();
+    const styles = getStyles(variant, colors);
 
-    return(
-        <Pressable 
-            style={styles.button} 
+    return (
+        <Pressable
+            style={styles.button}
             onPress={onPressButton}
             disabled={disabled}>
             <Text style={styles.buttonText}>{title}</Text>
@@ -23,11 +25,11 @@ export default function CustomButton({title, onPressButton, variant = "primary",
 
 
 */
-const getStyles = (variant: CustomButtonVariant) => 
+const getStyles = (variant: CustomButtonVariant, colors: ThemeColors) =>
     StyleSheet.create({
-        button:{
-           backgroundColor: variant === "primary" ? '#24327b' : 
-                                variant === "secondary" ?  'lightgray' : 'transparent' ,
+        button: {
+            backgroundColor: variant === "primary" ? colors.primary :
+                variant === "secondary" ? colors.secondary : 'transparent',
             width: 180,
             paddingVertical: 14,
             paddingHorizontal: 18,
@@ -35,8 +37,8 @@ const getStyles = (variant: CustomButtonVariant) =>
             alignItems: 'center',
             marginTop: 10,
         },
-        buttonText:{
-            color: variant === "primary" ? "white" : "#000000",
+        buttonText: {
+            color: variant === "primary" ? colors.onPrimary : colors.text,
             fontWeight: '500',
             fontSize: variant === "tertiary" ? 11 : 15,
             letterSpacing: 0.3,

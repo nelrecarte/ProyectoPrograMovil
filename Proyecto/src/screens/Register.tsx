@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/StackNavigator';
 import { useAuth } from '../contexts/AuthContext';
+import { ThemeColors, useTheme } from '../contexts/ThemeContext';
+import { i18n, useLanguage } from '../contexts/LanguageContext';
 
 type props = NativeStackScreenProps<RootStackParamList, 'RegisterScreen'>;
 
@@ -11,6 +13,10 @@ export default function RegisterScreen({ navigation }: props) {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const { register } = useAuth();
+  const { colors } = useTheme();
+  useLanguage(); //vuelve a renderizar la pantalla cuando cambia el idioma
+
+  const styles = getStyles(colors);
 
   const registrar = async () => {
     try {
@@ -23,23 +29,25 @@ export default function RegisterScreen({ navigation }: props) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Crear cuenta</Text>
+      <Text style={styles.title}>{i18n.t('registerTitle')}</Text>
 
       <View style={styles.campo}>
-        <Text style={styles.label}>Nombre</Text>
+        <Text style={styles.label}>{i18n.t('name')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Tu nombre"
+          placeholder={i18n.t('namePlaceholder')}
+          placeholderTextColor={colors.textSecondary}
           value={nombre}
           onChangeText={setNombre}
         />
       </View>
 
       <View style={styles.campo}>
-        <Text style={styles.label}>Correo</Text>
+        <Text style={styles.label}>{i18n.t('email')}</Text>
         <TextInput
           style={styles.input}
           placeholder="nombre@correo.com"
+          placeholderTextColor={colors.textSecondary}
           value={correo}
           onChangeText={setCorreo}
           keyboardType="email-address"
@@ -48,10 +56,11 @@ export default function RegisterScreen({ navigation }: props) {
       </View>
 
       <View style={styles.campo}>
-        <Text style={styles.label}>Contraseña</Text>
+        <Text style={styles.label}>{i18n.t('password')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Tu contraseña"
+          placeholder={i18n.t('passwordPlaceholder')}
+          placeholderTextColor={colors.textSecondary}
           value={contrasena}
           onChangeText={setContrasena}
           secureTextEntry
@@ -59,48 +68,54 @@ export default function RegisterScreen({ navigation }: props) {
       </View>
 
       <Pressable style={styles.button} onPress={registrar}>
-        <Text style={styles.textButton}>Registrarme</Text>
+        <Text style={styles.textButton}>{i18n.t('registerButton')}</Text>
       </Pressable>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 24,
-  },
-  campo: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  button: {
-    backgroundColor: '#2F5BEA',
-    padding: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  textButton: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
+//los estilos dependen de los colores del tema activo
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: 24,
+      backgroundColor: colors.background,
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      marginBottom: 24,
+      color: colors.text,
+    },
+    campo: {
+      marginBottom: 16,
+    },
+    label: {
+      fontSize: 14,
+      marginBottom: 6,
+      color: colors.text,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.inputBackground,
+      color: colors.text,
+      borderRadius: 8,
+      padding: 12,
+      fontSize: 16,
+    },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 14,
+      borderRadius: 8,
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    textButton: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '600',
+    },
+  });
