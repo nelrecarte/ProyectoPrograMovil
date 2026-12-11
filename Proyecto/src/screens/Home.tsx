@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialIcons } from "@expo/vector-icons";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { RootStackParamList } from "../navigation/StackNavigator";
 import TarjetaIndicador from "../components/TarjetaIndicador";
 import CustomButton from "../components/CustomButton";
@@ -17,9 +17,9 @@ const getIconoActividad = (tipo: TipoActividad): keyof typeof MaterialIcons.glyp
     tipo === "vacuna" ? "vaccines" :
         tipo === "revision" ? "medical-services" : "event-note";
 
-export default function Home({ route, navigation }: props) {
-    const { email } = route.params;
-    const { logout } = useAuth();
+export default function Home({ navigation }: props) {
+    //los datos del usuario se leen del estado global de autenticacion
+    const { user, logout } = useAuth();
     const { colors, isDark, toggleTheme } = useTheme();
     const { language, changeLanguage } = useLanguage();
 
@@ -34,14 +34,18 @@ export default function Home({ route, navigation }: props) {
     }
 
     const handleOnPressCerrarSesion = async () => {
-        await logout();
-        navigation.popToTop();
+        //al cerrar sesion, user pasa a null y el StackNavigator vuelve a Login automaticamente
+        try {
+            await logout();
+        } catch (error: any) {
+            Alert.alert(i18n.t("logoutError"), error.message);
+        }
     }
 
     return (
         <ScrollView contentContainerStyle={styles.container}>
-            <Text style={styles.saludo}>{i18n.t("welcome")}</Text>
-            <Text style={styles.email}>{email}</Text>
+            <Text style={styles.saludo}>{i18n.t("welcome")}{user?.nombre ? `, ${user.nombre}` : ""}</Text>
+            <Text style={styles.email}>{user?.email}</Text>
 
             <Text style={styles.seccion}>{i18n.t("farmSummary")}</Text>
             <View style={styles.cuadricula}>

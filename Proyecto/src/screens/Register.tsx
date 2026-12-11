@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/StackNavigator';
 import { useAuth } from '../contexts/AuthContext';
 import { ThemeColors, useTheme } from '../contexts/ThemeContext';
 import { i18n, useLanguage } from '../contexts/LanguageContext';
+import { isValidEmail, isValidPassword } from '../utils/validation';
 
 type props = NativeStackScreenProps<RootStackParamList, 'RegisterScreen'>;
 
@@ -19,11 +20,32 @@ export default function RegisterScreen({ navigation }: props) {
   const styles = getStyles(colors);
 
   const registrar = async () => {
+    //1. validar los campos requeridos antes de enviar la informacion
+    if (!nombre.trim() || !correo.trim() || !contrasena) {
+      Alert.alert(i18n.t('error'), i18n.t('requiredFields'));
+      return;
+    }
+    if (!isValidEmail(correo)) {
+      Alert.alert(i18n.t('error'), i18n.t('invalidEmail'));
+      return;
+    }
+    if (!isValidPassword(contrasena)) {
+      Alert.alert(i18n.t('error'), i18n.t('shortPassword'));
+      return;
+    }
+    //2. registrar en Supabase Auth y mostrar el resultado
     try {
-      await register(correo, contrasena);
-      navigation.navigate('LoginScreen');
-    } catch (error) {
-      console.log('Error al registrarse:', error);
+      const needsConfirmation = await register(nombre.trim(), correo.trim(), contrasena);
+      if (needsConfirmation) {
+        //sin sesion todavia: el usuario debe confirmar su correo y luego iniciar sesion
+        Alert.alert(i18n.t('success'), i18n.t('confirmEmail'));
+        navigation.navigate('LoginScreen');
+      } else {
+        //con sesion: el StackNavigator muestra Home automaticamente
+        Alert.alert(i18n.t('success'), i18n.t('registerSuccess'));
+      }
+    } catch (error: any) {
+      Alert.alert(i18n.t('registerError'), error.message);
     }
   };
 
