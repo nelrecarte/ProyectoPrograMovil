@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Alert } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
@@ -7,6 +7,7 @@ import { RootStackParamList } from "../navigation/StackNavigator";
 import { useAuth } from "../contexts/AuthContext";
 import { ThemeColors, useTheme } from "../contexts/ThemeContext";
 import { i18n, useLanguage } from "../contexts/LanguageContext";
+import { isValidEmail } from "../utils/validation";
 
 type props = NativeStackScreenProps<RootStackParamList, 'LoginScreen'>;
 
@@ -21,11 +22,20 @@ export default function Login({ navigation }: props) {
     const styles = getStyles(colors);
 
     const handleOnPressLogIn = async () => {
+        //1. validar los campos antes de llamar a Supabase
+        if (!email.trim() || !password) {
+            Alert.alert(i18n.t("error"), i18n.t("requiredFields"));
+            return;
+        }
+        if (!isValidEmail(email)) {
+            Alert.alert(i18n.t("error"), i18n.t("invalidEmail"));
+            return;
+        }
+        //2. iniciar sesion; si funciona, el StackNavigator muestra Home automaticamente
         try {
-            await login(email, password);
-            navigation.navigate("HomeScreen", { email });
-        } catch (error) {
-            console.log(error);
+            await login(email.trim(), password);
+        } catch (error: any) {
+            Alert.alert(i18n.t("loginError"), error.message);
         }
     }
 
