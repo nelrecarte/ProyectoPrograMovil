@@ -5,6 +5,8 @@ import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
 import { RootStackParamList } from "../navigation/StackNavigator";
 import { useAuth } from "../contexts/AuthContext";
+import { ThemeColors, useTheme } from "../contexts/ThemeContext";
+import { i18n, useLanguage } from "../contexts/LanguageContext";
 
 type props = NativeStackScreenProps<RootStackParamList, 'LoginScreen'>;
 
@@ -13,6 +15,10 @@ export default function Login({ navigation }: props) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const { login } = useAuth();
+    const { colors } = useTheme();
+    useLanguage(); //vuelve a renderizar la pantalla cuando cambia el idioma
+
+    const styles = getStyles(colors);
 
     const handleOnPressLogIn = async () => {
         try {
@@ -34,48 +40,50 @@ export default function Login({ navigation }: props) {
     return (
         <View style={styles.container}>
             <Text style={styles.title}>FincaSmart</Text>
-            <Text style={styles.subtitle}>Gestión inteligente de tu finca</Text>
+            <Text style={styles.subtitle}>{i18n.t("appSubtitle")}</Text>
 
             <CustomInput
                 onChangeText={setEmail}
                 value={email}
-                placeholder='Correo electrónico'
+                placeholder={i18n.t("email")}
                 type='email'
             />
             <CustomInput
                 onChangeText={setPassword}
                 value={password}
-                placeholder='Contraseña'
+                placeholder={i18n.t("password")}
                 type='password'
             />
             <View style={styles.buttonsContainer}>
-                <CustomButton title="Iniciar sesión" onPressButton={handleOnPressLogIn} />
-                <CustomButton title="Crear cuenta" onPressButton={handleOnPressSignUp} variant='secondary' />
-                <CustomButton title="¿Olvidaste tu contraseña?" onPressButton={handleOnPressForgotPwd} variant='tertiary' />
+                <CustomButton title={i18n.t("signIn")} onPressButton={handleOnPressLogIn} />
+                <CustomButton title={i18n.t("createAccount")} onPressButton={handleOnPressSignUp} variant='secondary' />
+                <CustomButton title={i18n.t("forgotPassword")} onPressButton={handleOnPressForgotPwd} variant='tertiary' />
             </View>
         </View>
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#fff',
-    },
-    title: {
-        fontSize: 30,
-        fontWeight: '700',
-        color: '#24327b',
-    },
-    subtitle: {
-        fontSize: 15,
-        color: '#666',
-        marginBottom: 20,
-    },
-    buttonsContainer: {
-        padding: 15,
-        alignItems: 'center',
-    }
-});
+//los estilos dependen de los colores del tema activo
+const getStyles = (colors: ThemeColors) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.background,
+        },
+        title: {
+            fontSize: 30,
+            fontWeight: '700',
+            color: colors.primary,
+        },
+        subtitle: {
+            fontSize: 15,
+            color: colors.textSecondary,
+            marginBottom: 20,
+        },
+        buttonsContainer: {
+            padding: 15,
+            alignItems: 'center',
+        }
+    });

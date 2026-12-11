@@ -1,12 +1,14 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { MaterialIcons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { RootStackParamList } from "../navigation/StackNavigator";
 import TarjetaIndicador from "../components/TarjetaIndicador";
 import CustomButton from "../components/CustomButton";
 import { indicadores, proximasActividades } from "../data/finca";
 import { TipoActividad } from "../utils/types/Finca";
 import { useAuth } from "../contexts/AuthContext";
+import { ThemeColors, useTheme } from "../contexts/ThemeContext";
+import { i18n, useLanguage } from "../contexts/LanguageContext";
 
 type props = NativeStackScreenProps<RootStackParamList, 'HomeScreen'>;
 
@@ -18,6 +20,10 @@ const getIconoActividad = (tipo: TipoActividad): keyof typeof MaterialIcons.glyp
 export default function Home({ route, navigation }: props) {
     const { email } = route.params;
     const { logout } = useAuth();
+    const { colors, isDark, toggleTheme } = useTheme();
+    const { language, changeLanguage } = useLanguage();
+
+    const styles = getStyles(colors);
 
     const handleOnPressRegistrarAnimal = () => {
         console.log("Registrar animal");
@@ -34,10 +40,10 @@ export default function Home({ route, navigation }: props) {
 
     return (
         <ScrollView contentContainerStyle={styles.container}>
-            <Text style={styles.saludo}>Bienvenido(a)</Text>
+            <Text style={styles.saludo}>{i18n.t("welcome")}</Text>
             <Text style={styles.email}>{email}</Text>
 
-            <Text style={styles.seccion}>Resumen de la finca</Text>
+            <Text style={styles.seccion}>{i18n.t("farmSummary")}</Text>
             <View style={styles.cuadricula}>
                 {indicadores.map((indicador) => (
                     <TarjetaIndicador
@@ -50,10 +56,10 @@ export default function Home({ route, navigation }: props) {
                 ))}
             </View>
 
-            <Text style={styles.seccion}>Próximas actividades</Text>
+            <Text style={styles.seccion}>{i18n.t("upcomingActivities")}</Text>
             {proximasActividades.map((actividad) => (
                 <View key={actividad.id} style={styles.actividad}>
-                    <MaterialIcons name={getIconoActividad(actividad.tipo)} size={24} color="#24327b" />
+                    <MaterialIcons name={getIconoActividad(actividad.tipo)} size={24} color={colors.primary} />
                     <View style={styles.actividadTexto}>
                         <Text style={styles.actividadTitulo}>{actividad.titulo}</Text>
                         <Text style={styles.actividadFecha}>{actividad.fecha}</Text>
@@ -61,65 +67,128 @@ export default function Home({ route, navigation }: props) {
                 </View>
             ))}
 
-            <Text style={styles.seccion}>Accesos rápidos</Text>
+            {/* preferencias: tema (ThemeContext) e idioma (LanguageContext) */}
+            <Text style={styles.seccion}>{i18n.t("settings")}</Text>
+            <View style={styles.preferencia}>
+                <Text style={styles.preferenciaTexto}>{i18n.t("darkMode")}</Text>
+                <Switch
+                    value={isDark}
+                    onValueChange={toggleTheme}
+                    thumbColor={isDark ? colors.primary : colors.surface}
+                    trackColor={{ false: colors.border, true: colors.secondary }}
+                />
+            </View>
+            <View style={styles.preferencia}>
+                <Text style={styles.preferenciaTexto}>{i18n.t("language")}</Text>
+                <View style={styles.idiomas}>
+                    <Pressable
+                        style={[styles.idioma, language === "es" && styles.idiomaActivo]}
+                        onPress={() => changeLanguage("es")}>
+                        <Text style={[styles.idiomaTexto, language === "es" && styles.idiomaTextoActivo]}>ES</Text>
+                    </Pressable>
+                    <Pressable
+                        style={[styles.idioma, language === "en" && styles.idiomaActivo]}
+                        onPress={() => changeLanguage("en")}>
+                        <Text style={[styles.idiomaTexto, language === "en" && styles.idiomaTextoActivo]}>EN</Text>
+                    </Pressable>
+                </View>
+            </View>
+
+            <Text style={styles.seccion}>{i18n.t("quickActions")}</Text>
             <View style={styles.botones}>
-                <CustomButton title="Registrar animal" onPressButton={handleOnPressRegistrarAnimal} />
-                <CustomButton title="Agregar actividad" onPressButton={handleOnPressAgregarActividad} variant="secondary" />
-                <CustomButton title="Cerrar sesión" onPressButton={handleOnPressCerrarSesion} variant="tertiary" />
+                <CustomButton title={i18n.t("registerAnimal")} onPressButton={handleOnPressRegistrarAnimal} />
+                <CustomButton title={i18n.t("addActivity")} onPressButton={handleOnPressAgregarActividad} variant="secondary" />
+                <CustomButton title={i18n.t("logout")} onPressButton={handleOnPressCerrarSesion} variant="tertiary" />
             </View>
         </ScrollView>
     )
 }
 
-const styles = StyleSheet.create({
-    container: {
-        padding: 20,
-        backgroundColor: '#fff',
-    },
-    saludo: {
-        fontSize: 26,
-        fontWeight: '700',
-        color: '#24327b',
-    },
-    email: {
-        fontSize: 15,
-        color: '#666',
-        marginBottom: 10,
-    },
-    seccion: {
-        fontSize: 18,
-        fontWeight: '700',
-        marginTop: 20,
-        marginBottom: 10,
-        color: '#1f2430',
-    },
-    cuadricula: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        rowGap: 12,
-    },
-    actividad: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: '#e5e7ee',
-    },
-    actividadTexto: {
-        marginLeft: 12,
-    },
-    actividadTitulo: {
-        fontSize: 15,
-        fontWeight: '600',
-    },
-    actividadFecha: {
-        fontSize: 13,
-        color: '#666',
-        marginTop: 2,
-    },
-    botones: {
-        alignItems: 'center',
-        paddingBottom: 20,
-    },
-});
+//los estilos dependen de los colores del tema activo
+const getStyles = (colors: ThemeColors) =>
+    StyleSheet.create({
+        container: {
+            flexGrow: 1,
+            padding: 20,
+            backgroundColor: colors.background,
+        },
+        saludo: {
+            fontSize: 26,
+            fontWeight: '700',
+            color: colors.primary,
+        },
+        email: {
+            fontSize: 15,
+            color: colors.textSecondary,
+            marginBottom: 10,
+        },
+        seccion: {
+            fontSize: 18,
+            fontWeight: '700',
+            marginTop: 20,
+            marginBottom: 10,
+            color: colors.text,
+        },
+        cuadricula: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            rowGap: 12,
+        },
+        actividad: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingVertical: 12,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.border,
+        },
+        actividadTexto: {
+            marginLeft: 12,
+        },
+        actividadTitulo: {
+            fontSize: 15,
+            fontWeight: '600',
+            color: colors.text,
+        },
+        actividadFecha: {
+            fontSize: 13,
+            color: colors.textSecondary,
+            marginTop: 2,
+        },
+        preferencia: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: 8,
+        },
+        preferenciaTexto: {
+            fontSize: 15,
+            color: colors.text,
+        },
+        idiomas: {
+            flexDirection: 'row',
+            gap: 8,
+        },
+        idioma: {
+            paddingVertical: 6,
+            paddingHorizontal: 14,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: colors.border,
+        },
+        idiomaActivo: {
+            backgroundColor: colors.primary,
+            borderColor: colors.primary,
+        },
+        idiomaTexto: {
+            fontWeight: '600',
+            color: colors.text,
+        },
+        idiomaTextoActivo: {
+            color: colors.onPrimary,
+        },
+        botones: {
+            alignItems: 'center',
+            paddingBottom: 20,
+        },
+    });

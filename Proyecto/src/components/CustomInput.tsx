@@ -7,6 +7,7 @@ import {
   KeyboardTypeOptions,
   TouchableOpacity,
 } from "react-native";
+import { ThemeColors, useTheme } from "../contexts/ThemeContext";
 
 type Props = {
   onChangeText: (text: string) => void;
@@ -23,6 +24,8 @@ export default function CustomInput({
 }: Props) {
   //variables de estado
   const [isSecureText, setIsSecureText] = useState(type === "password");
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   //constantes
   const icon: (typeof MaterialIcons)["name"] | undefined =
@@ -44,10 +47,11 @@ export default function CustomInput({
   return (
     <View style={styles.wrapper}>
       <View style={styles.inputContainer}>
-        <MaterialIcons name={icon as any} size={22} color={"black"} />
+        <MaterialIcons name={icon as any} size={22} color={colors.icon} />
         <TextInput
           style={styles.input}
           placeholder={placeholder}
+          placeholderTextColor={colors.textSecondary}
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -64,7 +68,7 @@ export default function CustomInput({
             <Ionicons
               name={isSecureText ? "eye-off" : "eye"}
               size={22}
-              color={"black"}
+              color={colors.icon}
             />
           </TouchableOpacity>
         )}
@@ -73,27 +77,31 @@ export default function CustomInput({
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    paddingTop: 10,
-    marginBottom: 5,
-    alignSelf: "center",
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingLeft: 14,
-    paddingRight: 14,
-    width: 260,
-    borderColor: "black",
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
-  },
-});
+//los estilos dependen de los colores del tema activo
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrapper: {
+      paddingTop: 10,
+      marginBottom: 5,
+      alignSelf: "center",
+    },
+    inputContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingLeft: 14,
+      paddingRight: 14,
+      width: 260,
+      borderColor: colors.border,
+      backgroundColor: colors.inputBackground,
+      borderWidth: 1,
+      borderRadius: 8,
+    },
+    input: {
+      flex: 1,
+      fontSize: 15,
+      paddingVertical: 8,
+      paddingHorizontal: 8,
+      color: colors.text,
+    },
+  });
