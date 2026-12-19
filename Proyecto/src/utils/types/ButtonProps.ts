@@ -6,8 +6,10 @@ export type CustomButtonProps = {
     //tipo de dato: funcion vacia o metodo
     onPressButton: () => void;
     //tipo de dato: union de literales
-    variant?: CustomButtonVariant 
-    disabled?: boolean 
+    variant?: CustomButtonVariant
+    disabled?: boolean
+    //true = el boton ocupa todo el ancho disponible (util dentro de formularios)
+    fullWidth?: boolean
     //tipo: literal
     //variant: "primary"
 }

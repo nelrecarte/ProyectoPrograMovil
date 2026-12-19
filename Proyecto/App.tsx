@@ -8,7 +8,7 @@ import { LanguageProvider } from './src/contexts/LanguageContext';
 
 //componente interno para poder usar useTheme y useAuth (deben estar dentro de sus Providers)
 function AppNavigation() {
-  const { isDark, colors } = useTheme();
+  const { colors } = useTheme();
   const { loading } = useAuth();
 
   //mientras se revisa si hay una sesion guardada, se muestra un indicador de carga
@@ -23,7 +23,8 @@ function AppNavigation() {
   return (
     <NavigationContainer>
       <StackNavigator />
-      <StatusBar style={isDark ? "light" : "dark"} />
+      {/* todas las pantallas empiezan con la cabecera verde: iconos siempre claros */}
+      <StatusBar style="light" />
     </NavigationContainer>
   );
 }
