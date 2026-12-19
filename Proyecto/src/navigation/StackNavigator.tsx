@@ -28,8 +28,11 @@ export default function StackNavigator() {
     return (
         <Stack.Navigator
             screenOptions={{
-                headerStyle: { backgroundColor: colors.surface },
-                headerTintColor: colors.text,
+                //cabecera verde (la misma de la pantalla Home) sin linea de sombra
+                headerStyle: { backgroundColor: colors.hero },
+                headerTintColor: colors.onHero,
+                headerShadowVisible: false,
+                headerTitleStyle: { fontWeight: '700' },
             }}
         >
             {user ? (

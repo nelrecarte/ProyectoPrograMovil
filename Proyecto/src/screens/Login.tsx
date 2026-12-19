@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, Alert } from "react-native";
+import { View, Text, StyleSheet, Alert, ScrollView } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
@@ -17,6 +19,7 @@ export default function Login({ navigation }: props) {
     const [password, setPassword] = useState("");
     const { login } = useAuth();
     const { colors } = useTheme();
+    const insets = useSafeAreaInsets();
     useLanguage(); //vuelve a renderizar la pantalla cuando cambia el idioma
 
     const styles = getStyles(colors);
@@ -48,49 +51,88 @@ export default function Login({ navigation }: props) {
     }
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>FincaSmart</Text>
-            <Text style={styles.subtitle}>{i18n.t("appSubtitle")}</Text>
-
-            <CustomInput
-                onChangeText={setEmail}
-                value={email}
-                placeholder={i18n.t("email")}
-                type='email'
-            />
-            <CustomInput
-                onChangeText={setPassword}
-                value={password}
-                placeholder={i18n.t("password")}
-                type='password'
-            />
-            <View style={styles.buttonsContainer}>
-                <CustomButton title={i18n.t("signIn")} onPressButton={handleOnPressLogIn} />
-                <CustomButton title={i18n.t("createAccount")} onPressButton={handleOnPressSignUp} variant='secondary' />
-                <CustomButton title={i18n.t("forgotPassword")} onPressButton={handleOnPressForgotPwd} variant='tertiary' />
+        <ScrollView
+            style={styles.pantalla}
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled">
+            {/* cabecera verde con la marca; el padding superior respeta la barra de estado */}
+            <View style={[styles.hero, { paddingTop: insets.top + 40 }]}>
+                <View style={styles.logo}>
+                    <MaterialIcons name="agriculture" size={44} color={colors.onHero} />
+                </View>
+                <Text style={styles.title}>FincaSmart</Text>
+                <Text style={styles.subtitle}>{i18n.t("appSubtitle")}</Text>
             </View>
-        </View>
+
+            <View style={styles.formulario}>
+                <CustomInput
+                    onChangeText={setEmail}
+                    value={email}
+                    placeholder={i18n.t("email")}
+                    type='email'
+                />
+                <CustomInput
+                    onChangeText={setPassword}
+                    value={password}
+                    placeholder={i18n.t("password")}
+                    type='password'
+                />
+                <View style={styles.buttonsContainer}>
+                    <CustomButton title={i18n.t("signIn")} onPressButton={handleOnPressLogIn} />
+                    <CustomButton title={i18n.t("createAccount")} onPressButton={handleOnPressSignUp} variant='secondary' />
+                    <CustomButton title={i18n.t("forgotPassword")} onPressButton={handleOnPressForgotPwd} variant='tertiary' />
+                </View>
+            </View>
+        </ScrollView>
     );
 }
 
 //los estilos dependen de los colores del tema activo
 const getStyles = (colors: ThemeColors) =>
     StyleSheet.create({
-        container: {
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
+        pantalla: {
             backgroundColor: colors.background,
         },
+        container: {
+            flexGrow: 1,
+            backgroundColor: colors.background,
+        },
+        hero: {
+            backgroundColor: colors.hero,
+            alignItems: 'center',
+            paddingBottom: 44,
+            paddingHorizontal: 24,
+            borderBottomLeftRadius: 36,
+            borderBottomRightRadius: 36,
+        },
+        logo: {
+            width: 84,
+            height: 84,
+            borderRadius: 42,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(255,255,255,0.12)',
+            borderWidth: 2,
+            borderColor: colors.accent,
+            marginBottom: 14,
+        },
         title: {
-            fontSize: 30,
+            fontSize: 32,
             fontWeight: '700',
-            color: colors.primary,
+            color: colors.onHero,
         },
         subtitle: {
             fontSize: 15,
-            color: colors.textSecondary,
-            marginBottom: 20,
+            color: colors.onHeroMuted,
+            marginTop: 4,
+            textAlign: 'center',
+        },
+        formulario: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 24,
         },
         buttonsContainer: {
             padding: 15,

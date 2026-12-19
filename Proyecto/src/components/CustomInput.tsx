@@ -28,7 +28,7 @@ export default function CustomInput({
   const styles = getStyles(colors);
 
   //constantes
-  const icon: (typeof MaterialIcons)["name"] | undefined =
+  const icon: keyof typeof MaterialIcons.glyphMap | undefined =
     type === "password"
       ? "lock"
       : type === "email"
@@ -47,7 +47,8 @@ export default function CustomInput({
   return (
     <View style={styles.wrapper}>
       <View style={styles.inputContainer}>
-        <MaterialIcons name={icon as any} size={22} color={colors.icon} />
+        {/* el icono solo se dibuja si el tipo de campo tiene uno */}
+        {icon && <MaterialIcons name={icon} size={22} color={colors.icon} />}
         <TextInput
           style={styles.input}
           placeholder={placeholder}
@@ -56,7 +57,7 @@ export default function CustomInput({
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           secureTextEntry={isSecureText}
-          autoCapitalize="none"
+          autoCapitalize={type === "default" ? "sentences" : "none"}
         />
 
         {isPasswordField && (
@@ -84,6 +85,8 @@ const getStyles = (colors: ThemeColors) =>
       paddingTop: 10,
       marginBottom: 5,
       alignSelf: "center",
+      width: "100%",
+      maxWidth: 300,
     },
     inputContainer: {
       flexDirection: "row",
@@ -91,16 +94,16 @@ const getStyles = (colors: ThemeColors) =>
       justifyContent: "space-between",
       paddingLeft: 14,
       paddingRight: 14,
-      width: 260,
+      width: "100%",
       borderColor: colors.border,
       backgroundColor: colors.inputBackground,
       borderWidth: 1,
-      borderRadius: 8,
+      borderRadius: 12,
     },
     input: {
       flex: 1,
       fontSize: 15,
-      paddingVertical: 8,
+      paddingVertical: 11,
       paddingHorizontal: 8,
       color: colors.text,
     },
